@@ -83,6 +83,8 @@ externalSecret: {}
 
 dummyCertificate:
   domainName: cain.weisshorn.cyd
+  duration: 8760h0m0s  # 1y
+  privateKeySize: 4096
   issuer:
     kind: ClusterIssuer
     name: cert-issuer
