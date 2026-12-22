@@ -240,9 +240,7 @@ func (mut *Mutator) getCASecretVolumes(
 	for defaultIndex, caSecretKey := range mut.caSecret.Keys() {
 		projectedSources = append(projectedSources, corev1.VolumeProjection{
 			Secret: &corev1.SecretProjection{
-				LocalObjectReference: corev1.LocalObjectReference{
-					Name: defaultSecretName,
-				},
+				Name: defaultSecretName,
 				Items: []corev1.KeyToPath{
 					{
 						Key:  caSecretKey,
@@ -263,9 +261,7 @@ func (mut *Mutator) getCASecretVolumes(
 
 			volProj := corev1.VolumeProjection{
 				Secret: &corev1.SecretProjection{
-					LocalObjectReference: corev1.LocalObjectReference{
-						Name: secretName,
-					},
+					Name: secretName,
 					Items: []corev1.KeyToPath{
 						{
 							Key:  secretKey,
@@ -283,21 +279,17 @@ func (mut *Mutator) getCASecretVolumes(
 	// inlcude the CAs to be injected
 	caSecretVolume := corev1.Volume{
 		Name: caSecretVolumeName,
-		VolumeSource: corev1.VolumeSource{
-			Projected: &corev1.ProjectedVolumeSource{
-				DefaultMode: &mut.defaultMode,
-				Sources:     projectedSources,
-			},
+		Projected: &corev1.ProjectedVolumeSource{
+			DefaultMode: &mut.defaultMode,
+			Sources:     projectedSources,
 		},
 	}
 
 	// create the empty dir volume for transferring the newly generated root CA bundle from the init
 	// container to the main containers
 	completeCAVolume := corev1.Volume{
-		Name: caCompleteVolumeName,
-		VolumeSource: corev1.VolumeSource{
-			EmptyDir: &corev1.EmptyDirVolumeSource{},
-		},
+		Name:     caCompleteVolumeName,
+		EmptyDir: &corev1.EmptyDirVolumeSource{},
 	}
 
 	return []corev1.Volume{caSecretVolume, completeCAVolume}
@@ -402,15 +394,13 @@ func (mut *Mutator) addJVMSecretAndEnv(
 	// create the volume for mounting the certificate secret containing the truststore
 	vol := corev1.Volume{
 		Name: caTruststoreVolumeName,
-		VolumeSource: corev1.VolumeSource{
-			Secret: &corev1.SecretVolumeSource{
-				SecretName:  certificates.SecretName(ownerRef.Name),
-				DefaultMode: &mut.defaultMode,
-				Items: []corev1.KeyToPath{
-					{
-						Key:  truststorePath,
-						Path: truststorePath,
-					},
+		Secret: &corev1.SecretVolumeSource{
+			SecretName:  certificates.SecretName(ownerRef.Name),
+			DefaultMode: &mut.defaultMode,
+			Items: []corev1.KeyToPath{
+				{
+					Key:  truststorePath,
+					Path: truststorePath,
 				},
 			},
 		},

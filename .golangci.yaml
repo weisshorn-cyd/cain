@@ -8,13 +8,14 @@ linters:
     - noinlineerr
     - wsl
     - gomodguard
+    - exhaustruct
   settings:
     wsl_v5:
       allow-first-in-block: true
       allow-whole-block: false
       branch-max-lines: 2
-    exhaustruct:
-      exclude:
+    exhaustruct_v5:
+      ignore-patterns:
         - 'net/http\.Server'
         - 'crypto/tls\.Config'
         - 'github\.com/cert-manager/cert-manager/pkg/apis/.*'

@@ -124,10 +124,8 @@ func (cc *Creator) Start(ctx context.Context) error {
 
 		// create the cert manager Certificate object
 		cert := cmv1.Certificate{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      certInfo.PodName,
-				Namespace: certInfo.Namespace,
-			},
+			Name:      certInfo.PodName,
+			Namespace: certInfo.Namespace,
 			Spec: cmv1.CertificateSpec{
 				CommonName: certInfo.DNSNames[0],
 				DNSNames:   certInfo.DNSNames,

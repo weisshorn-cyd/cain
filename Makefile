@@ -125,34 +125,34 @@ $(TOOLSMOD):
 tools: ko gofumpt govulncheck helm
 
 KO           := ko
-KO_VERSION   := v0.18.1
-KO_LOOKUP    := github.com/google/ko
+KO_VERSION   := v0.19.2
+KO_LOOKUP    := github.com/k-build/ko
 ko: $(TOOLSMOD)
 	@$(GOTOOL) | grep $(KO_LOOKUP) && $(GOTOOL) $(KO) version | grep -q $(KO_VERSION) || \
 	$(call go-install-tool,$(KO),$(KO_LOOKUP)@$(KO_VERSION))
 
 GOFUMPT           := mvdan.cc/gofumpt
-GOFUMPT_VERSION   := v0.10.0
+GOFUMPT_VERSION   := v0.12.0
 GOFUMPT_LOOKUP    := mvdan.cc/gofumpt
 gofumpt: $(TOOLSMOD)
 	@$(GOTOOL) | grep $(GOFUMPT) && $(GOTOOL) $(GOFUMPT) -version | grep -q $(GOFUMPT_VERSION) || \
 	$(call go-install-tool,$(GOFUMPT),$(GOFUMPT_LOOKUP)@$(GOFUMPT_VERSION))
 
 GOVULNCHECK           := govulncheck
-GOVULNCHECK_VERSION   := v1.4.0
+GOVULNCHECK_VERSION   := v1.11.0
 GOVULNCHECK_LOOKUP    := golang.org/x/vuln/cmd/govulncheck
 govulncheck: $(TOOLSMOD)
 	@$(GOTOOL) | grep $(GOVULNCHECK) && $(GOTOOL) $(GOVULNCHECK) -version | grep -q $(GOVULNCHECK_VERSION) || \
 	$(call go-install-tool,$(GOVULNCHECK),$(GOVULNCHECK_LOOKUP)@$(GOVULNCHECK_VERSION))
 
 GOLANGCI_LINT          := $(LOCALBIN)/golangci-lint
-GOLANGCI_LINT_VERSION  := 2.12.2
+GOLANGCI_LINT_VERSION  := 2.16.0
 golangci-lint: $(LOCALBIN)
 	@test -s $(GOLANGCI_LINT) && $(GOLANGCI_LINT) version | grep -q $(GOLANGCI_LINT_VERSION) || \
 	curl -sSfL https://golangci-lint.run/install.sh | sh -s -- -b $(LOCALBIN) v$(GOLANGCI_LINT_VERSION)
 
 HELM := $(LOCALBIN)/helm
-HELM_VERSION := v4.2.2
+HELM_VERSION := v4.3.3
 helm: $(LOCALBIN)
 	@test -s $(HELM) && $(HELM) version | grep -q $(HELM_VERSION) || \
 	curl -sSfL https://get.helm.sh/helm-$(HELM_VERSION)-linux-amd64.tar.gz | tar -C $(LOCALBIN) --strip-components=1 -xzf - linux-amd64/helm

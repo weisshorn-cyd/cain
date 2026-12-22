@@ -42,7 +42,7 @@ func TestCAInjectionMutator_Mutate(t *testing.T) {
 		BlockOwnerDeletion: &controllerBool,
 	}
 
-	containerResources, err := webhook.NewContainerResources(webhook.ContainerResourcesEnv{ //nolint:exhaustruct // we are relying on the default values for requests
+	containerResources, err := webhook.NewContainerResources(webhook.ContainerResourcesEnv{ //nolint:exhaustruct_v5 // we are relying on the default values for requests
 		CPULimit: "500M",
 		MemLimit: "50Mi",
 	})
@@ -61,16 +61,14 @@ func TestCAInjectionMutator_Mutate(t *testing.T) {
 		{
 			"Basic Pod without owner ref",
 			&corev1.Pod{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "test",
-					Labels: map[string]string{
-						"cain.weisshorn.cyd/enabled": "true",
-					},
-					Annotations: map[string]string{ //nolint:gosec // G101, these aren't secrets
-						"cain.weisshorn.cyd/extra-ca-secrets": "s1/t1.crt,s2/t2.crt",
-					},
-					Namespace: "default",
+				Name: "test",
+				Labels: map[string]string{
+					"cain.weisshorn.cyd/enabled": "true",
 				},
+				Annotations: map[string]string{ //nolint:gosec // G101, these aren't secrets
+					"cain.weisshorn.cyd/extra-ca-secrets": "s1/t1.crt,s2/t2.crt",
+				},
+				Namespace: "default",
 				Spec: corev1.PodSpec{
 					Containers: []corev1.Container{
 						{
@@ -81,16 +79,14 @@ func TestCAInjectionMutator_Mutate(t *testing.T) {
 				},
 			},
 			&corev1.Pod{
-				ObjectMeta: metav1.ObjectMeta{
-					Labels: map[string]string{
-						"cain.weisshorn.cyd/enabled": "true",
-					},
-					Annotations: map[string]string{ //nolint:gosec // G101, these aren't secrets
-						"cain.weisshorn.cyd/extra-ca-secrets": "s1/t1.crt,s2/t2.crt",
-					},
-					Name:      "test",
-					Namespace: "default",
+				Labels: map[string]string{
+					"cain.weisshorn.cyd/enabled": "true",
 				},
+				Annotations: map[string]string{ //nolint:gosec // G101, these aren't secrets
+					"cain.weisshorn.cyd/extra-ca-secrets": "s1/t1.crt,s2/t2.crt",
+				},
+				Name:      "test",
+				Namespace: "default",
 				Spec: corev1.PodSpec{
 					Containers: []corev1.Container{
 						{
@@ -131,58 +127,48 @@ func TestCAInjectionMutator_Mutate(t *testing.T) {
 					Volumes: []corev1.Volume{
 						{
 							Name: "ca",
-							VolumeSource: corev1.VolumeSource{
-								Projected: &corev1.ProjectedVolumeSource{
-									Sources: []corev1.VolumeProjection{
-										{
-											Secret: &corev1.SecretProjection{
-												LocalObjectReference: corev1.LocalObjectReference{
-													Name: "ca-pki-certs-test",
-												},
-												Items: []corev1.KeyToPath{
-													{
-														Key:  "tls.crt",
-														Path: "injected_ca-0.crt",
-													},
-												},
-											},
-										},
-										{
-											Secret: &corev1.SecretProjection{
-												LocalObjectReference: corev1.LocalObjectReference{
-													Name: "s1",
-												},
-												Items: []corev1.KeyToPath{
-													{
-														Key:  "t1.crt",
-														Path: "injected_extra_ca-0.crt",
-													},
-												},
-											},
-										},
-										{
-											Secret: &corev1.SecretProjection{
-												LocalObjectReference: corev1.LocalObjectReference{
-													Name: "s2",
-												},
-												Items: []corev1.KeyToPath{
-													{
-														Key:  "t2.crt",
-														Path: "injected_extra_ca-1.crt",
-													},
+							Projected: &corev1.ProjectedVolumeSource{
+								Sources: []corev1.VolumeProjection{
+									{
+										Secret: &corev1.SecretProjection{
+											Name: "ca-pki-certs-test",
+											Items: []corev1.KeyToPath{
+												{
+													Key:  "tls.crt",
+													Path: "injected_ca-0.crt",
 												},
 											},
 										},
 									},
-									DefaultMode: &mode,
+									{
+										Secret: &corev1.SecretProjection{
+											Name: "s1",
+											Items: []corev1.KeyToPath{
+												{
+													Key:  "t1.crt",
+													Path: "injected_extra_ca-0.crt",
+												},
+											},
+										},
+									},
+									{
+										Secret: &corev1.SecretProjection{
+											Name: "s2",
+											Items: []corev1.KeyToPath{
+												{
+													Key:  "t2.crt",
+													Path: "injected_extra_ca-1.crt",
+												},
+											},
+										},
+									},
 								},
+								DefaultMode: &mode,
 							},
 						},
 						{
-							Name: "ca-certs",
-							VolumeSource: corev1.VolumeSource{
-								EmptyDir: &corev1.EmptyDirVolumeSource{},
-							},
+							Name:     "ca-certs",
+							EmptyDir: &corev1.EmptyDirVolumeSource{},
 						},
 					},
 				},
@@ -192,14 +178,12 @@ func TestCAInjectionMutator_Mutate(t *testing.T) {
 		{
 			"Basic OS Pod with init container",
 			&corev1.Pod{
-				ObjectMeta: metav1.ObjectMeta{
-					Labels: map[string]string{
-						"cain.weisshorn.cyd/enabled": "true",
-					},
-					Namespace: "default",
-					OwnerReferences: []metav1.OwnerReference{
-						ownerRef,
-					},
+				Labels: map[string]string{
+					"cain.weisshorn.cyd/enabled": "true",
+				},
+				Namespace: "default",
+				OwnerReferences: []metav1.OwnerReference{
+					ownerRef,
 				},
 				Spec: corev1.PodSpec{
 					Containers: []corev1.Container{
@@ -217,14 +201,12 @@ func TestCAInjectionMutator_Mutate(t *testing.T) {
 				},
 			},
 			&corev1.Pod{
-				ObjectMeta: metav1.ObjectMeta{
-					Labels: map[string]string{
-						"cain.weisshorn.cyd/enabled": "true",
-					},
-					Namespace: "default",
-					OwnerReferences: []metav1.OwnerReference{
-						ownerRef,
-					},
+				Labels: map[string]string{
+					"cain.weisshorn.cyd/enabled": "true",
+				},
+				Namespace: "default",
+				OwnerReferences: []metav1.OwnerReference{
+					ownerRef,
 				},
 				Spec: corev1.PodSpec{
 					Containers: []corev1.Container{
@@ -276,32 +258,26 @@ func TestCAInjectionMutator_Mutate(t *testing.T) {
 					Volumes: []corev1.Volume{
 						{
 							Name: "ca",
-							VolumeSource: corev1.VolumeSource{
-								Projected: &corev1.ProjectedVolumeSource{
-									Sources: []corev1.VolumeProjection{
-										{
-											Secret: &corev1.SecretProjection{
-												LocalObjectReference: corev1.LocalObjectReference{
-													Name: "ca-pki-certs-test-dep",
-												},
-												Items: []corev1.KeyToPath{
-													{
-														Key:  "tls.crt",
-														Path: "injected_ca-0.crt",
-													},
+							Projected: &corev1.ProjectedVolumeSource{
+								Sources: []corev1.VolumeProjection{
+									{
+										Secret: &corev1.SecretProjection{
+											Name: "ca-pki-certs-test-dep",
+											Items: []corev1.KeyToPath{
+												{
+													Key:  "tls.crt",
+													Path: "injected_ca-0.crt",
 												},
 											},
 										},
 									},
-									DefaultMode: &mode,
 								},
+								DefaultMode: &mode,
 							},
 						},
 						{
-							Name: "ca-certs",
-							VolumeSource: corev1.VolumeSource{
-								EmptyDir: &corev1.EmptyDirVolumeSource{},
-							},
+							Name:     "ca-certs",
+							EmptyDir: &corev1.EmptyDirVolumeSource{},
 						},
 					},
 				},
@@ -311,19 +287,17 @@ func TestCAInjectionMutator_Mutate(t *testing.T) {
 		{
 			"Basic JVM Pod with cert secret",
 			&corev1.Pod{
-				ObjectMeta: metav1.ObjectMeta{
-					Labels: map[string]string{
-						"cain.weisshorn.cyd/enabled": "true",
-					},
-					Annotations: map[string]string{
-						"cain.weisshorn.cyd/jvm": "true",
-						// Optional parameter to overwrite the default ${podName}.${namespace}.weisshorn.cyd.ch
-						"cain.weisshorn.cyd/jvm-common-name": "a.b.example.com",
-					},
-					Namespace: "default",
-					OwnerReferences: []metav1.OwnerReference{
-						ownerRef,
-					},
+				Labels: map[string]string{
+					"cain.weisshorn.cyd/enabled": "true",
+				},
+				Annotations: map[string]string{
+					"cain.weisshorn.cyd/jvm": "true",
+					// Optional parameter to overwrite the default ${podName}.${namespace}.weisshorn.cyd.ch
+					"cain.weisshorn.cyd/jvm-common-name": "a.b.example.com",
+				},
+				Namespace: "default",
+				OwnerReferences: []metav1.OwnerReference{
+					ownerRef,
 				},
 				Spec: corev1.PodSpec{
 					Containers: []corev1.Container{
@@ -335,18 +309,16 @@ func TestCAInjectionMutator_Mutate(t *testing.T) {
 				},
 			},
 			&corev1.Pod{
-				ObjectMeta: metav1.ObjectMeta{
-					Namespace: "default",
-					Labels: map[string]string{
-						"cain.weisshorn.cyd/enabled": "true",
-					},
-					Annotations: map[string]string{
-						"cain.weisshorn.cyd/jvm":             "true",
-						"cain.weisshorn.cyd/jvm-common-name": "a.b.example.com",
-					},
-					OwnerReferences: []metav1.OwnerReference{
-						ownerRef,
-					},
+				Namespace: "default",
+				Labels: map[string]string{
+					"cain.weisshorn.cyd/enabled": "true",
+				},
+				Annotations: map[string]string{
+					"cain.weisshorn.cyd/jvm":             "true",
+					"cain.weisshorn.cyd/jvm-common-name": "a.b.example.com",
+				},
+				OwnerReferences: []metav1.OwnerReference{
+					ownerRef,
 				},
 				Spec: corev1.PodSpec{
 					InitContainers: []corev1.Container{
@@ -399,46 +371,38 @@ func TestCAInjectionMutator_Mutate(t *testing.T) {
 					Volumes: []corev1.Volume{
 						{
 							Name: "ca",
-							VolumeSource: corev1.VolumeSource{
-								Projected: &corev1.ProjectedVolumeSource{
-									Sources: []corev1.VolumeProjection{
-										{
-											Secret: &corev1.SecretProjection{
-												LocalObjectReference: corev1.LocalObjectReference{
-													Name: "ca-pki-certs-test-dep",
-												},
-												Items: []corev1.KeyToPath{
-													{
-														Key:  "tls.crt",
-														Path: "injected_ca-0.crt",
-													},
+							Projected: &corev1.ProjectedVolumeSource{
+								Sources: []corev1.VolumeProjection{
+									{
+										Secret: &corev1.SecretProjection{
+											Name: "ca-pki-certs-test-dep",
+											Items: []corev1.KeyToPath{
+												{
+													Key:  "tls.crt",
+													Path: "injected_ca-0.crt",
 												},
 											},
 										},
 									},
-									DefaultMode: &mode,
 								},
+								DefaultMode: &mode,
 							},
 						},
 						{
-							Name: "ca-certs",
-							VolumeSource: corev1.VolumeSource{
-								EmptyDir: &corev1.EmptyDirVolumeSource{},
-							},
+							Name:     "ca-certs",
+							EmptyDir: &corev1.EmptyDirVolumeSource{},
 						},
 						{
 							Name: "cain-truststore",
-							VolumeSource: corev1.VolumeSource{
-								Secret: &corev1.SecretVolumeSource{ //nolint:gosec // G101, these aren't secrets
-									SecretName: "test-dep-truststore-cert",
-									Items: []corev1.KeyToPath{
-										{
-											Key:  "truststore.jks",
-											Path: "truststore.jks",
-										},
+							Secret: &corev1.SecretVolumeSource{ //nolint:gosec // G101, these aren't secrets
+								SecretName: "test-dep-truststore-cert",
+								Items: []corev1.KeyToPath{
+									{
+										Key:  "truststore.jks",
+										Path: "truststore.jks",
 									},
-									DefaultMode: &mode,
 								},
+								DefaultMode: &mode,
 							},
 						},
 					},
@@ -449,17 +413,15 @@ func TestCAInjectionMutator_Mutate(t *testing.T) {
 		{
 			"Basic Pod with annotations",
 			&corev1.Pod{
-				ObjectMeta: metav1.ObjectMeta{
-					Labels: map[string]string{
-						"cain.weisshorn.cyd/enabled": "true",
-					},
-					Annotations: map[string]string{ //nolint:gosec // G101, these aren't secrets
-						"cain.weisshorn.cyd/extra-ca-secrets": "s1/t1.crt,s2/t2.crt",
-					},
-					Namespace: "default",
-					OwnerReferences: []metav1.OwnerReference{
-						ownerRef,
-					},
+				Labels: map[string]string{
+					"cain.weisshorn.cyd/enabled": "true",
+				},
+				Annotations: map[string]string{ //nolint:gosec // G101, these aren't secrets
+					"cain.weisshorn.cyd/extra-ca-secrets": "s1/t1.crt,s2/t2.crt",
+				},
+				Namespace: "default",
+				OwnerReferences: []metav1.OwnerReference{
+					ownerRef,
 				},
 				Spec: corev1.PodSpec{
 					Containers: []corev1.Container{
@@ -471,17 +433,15 @@ func TestCAInjectionMutator_Mutate(t *testing.T) {
 				},
 			},
 			&corev1.Pod{
-				ObjectMeta: metav1.ObjectMeta{
-					Labels: map[string]string{
-						"cain.weisshorn.cyd/enabled": "true",
-					},
-					Annotations: map[string]string{ //nolint:gosec // G101, these aren't secrets
-						"cain.weisshorn.cyd/extra-ca-secrets": "s1/t1.crt,s2/t2.crt",
-					},
-					Namespace: "default",
-					OwnerReferences: []metav1.OwnerReference{
-						ownerRef,
-					},
+				Labels: map[string]string{
+					"cain.weisshorn.cyd/enabled": "true",
+				},
+				Annotations: map[string]string{ //nolint:gosec // G101, these aren't secrets
+					"cain.weisshorn.cyd/extra-ca-secrets": "s1/t1.crt,s2/t2.crt",
+				},
+				Namespace: "default",
+				OwnerReferences: []metav1.OwnerReference{
+					ownerRef,
 				},
 				Spec: corev1.PodSpec{
 					Containers: []corev1.Container{
@@ -523,58 +483,48 @@ func TestCAInjectionMutator_Mutate(t *testing.T) {
 					Volumes: []corev1.Volume{
 						{
 							Name: "ca",
-							VolumeSource: corev1.VolumeSource{
-								Projected: &corev1.ProjectedVolumeSource{
-									Sources: []corev1.VolumeProjection{
-										{
-											Secret: &corev1.SecretProjection{
-												LocalObjectReference: corev1.LocalObjectReference{
-													Name: "ca-pki-certs-test-dep",
-												},
-												Items: []corev1.KeyToPath{
-													{
-														Key:  "tls.crt",
-														Path: "injected_ca-0.crt",
-													},
-												},
-											},
-										},
-										{
-											Secret: &corev1.SecretProjection{
-												LocalObjectReference: corev1.LocalObjectReference{
-													Name: "s1",
-												},
-												Items: []corev1.KeyToPath{
-													{
-														Key:  "t1.crt",
-														Path: "injected_extra_ca-0.crt",
-													},
-												},
-											},
-										},
-										{
-											Secret: &corev1.SecretProjection{
-												LocalObjectReference: corev1.LocalObjectReference{
-													Name: "s2",
-												},
-												Items: []corev1.KeyToPath{
-													{
-														Key:  "t2.crt",
-														Path: "injected_extra_ca-1.crt",
-													},
+							Projected: &corev1.ProjectedVolumeSource{
+								Sources: []corev1.VolumeProjection{
+									{
+										Secret: &corev1.SecretProjection{
+											Name: "ca-pki-certs-test-dep",
+											Items: []corev1.KeyToPath{
+												{
+													Key:  "tls.crt",
+													Path: "injected_ca-0.crt",
 												},
 											},
 										},
 									},
-									DefaultMode: &mode,
+									{
+										Secret: &corev1.SecretProjection{
+											Name: "s1",
+											Items: []corev1.KeyToPath{
+												{
+													Key:  "t1.crt",
+													Path: "injected_extra_ca-0.crt",
+												},
+											},
+										},
+									},
+									{
+										Secret: &corev1.SecretProjection{
+											Name: "s2",
+											Items: []corev1.KeyToPath{
+												{
+													Key:  "t2.crt",
+													Path: "injected_extra_ca-1.crt",
+												},
+											},
+										},
+									},
 								},
+								DefaultMode: &mode,
 							},
 						},
 						{
-							Name: "ca-certs",
-							VolumeSource: corev1.VolumeSource{
-								EmptyDir: &corev1.EmptyDirVolumeSource{},
-							},
+							Name:     "ca-certs",
+							EmptyDir: &corev1.EmptyDirVolumeSource{},
 						},
 					},
 				},
@@ -584,17 +534,15 @@ func TestCAInjectionMutator_Mutate(t *testing.T) {
 		{
 			"Pod with custom volume name",
 			&corev1.Pod{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "test",
-					Labels: map[string]string{
-						"cain.weisshorn.cyd/enabled": "true",
-					},
-					Annotations: map[string]string{
-						"cain.weisshorn.cyd/ca-volume-name":     "my-new-ca-volume-name",
-						"cain.weisshorn.cyd/secret-volume-name": "my-new-secret-volume-name",
-					},
-					Namespace: "default",
+				Name: "test",
+				Labels: map[string]string{
+					"cain.weisshorn.cyd/enabled": "true",
 				},
+				Annotations: map[string]string{
+					"cain.weisshorn.cyd/ca-volume-name":     "my-new-ca-volume-name",
+					"cain.weisshorn.cyd/secret-volume-name": "my-new-secret-volume-name",
+				},
+				Namespace: "default",
 				Spec: corev1.PodSpec{
 					Containers: []corev1.Container{
 						{
@@ -605,17 +553,15 @@ func TestCAInjectionMutator_Mutate(t *testing.T) {
 				},
 			},
 			&corev1.Pod{
-				ObjectMeta: metav1.ObjectMeta{
-					Labels: map[string]string{
-						"cain.weisshorn.cyd/enabled": "true",
-					},
-					Annotations: map[string]string{
-						"cain.weisshorn.cyd/ca-volume-name":     "my-new-ca-volume-name",
-						"cain.weisshorn.cyd/secret-volume-name": "my-new-secret-volume-name",
-					},
-					Name:      "test",
-					Namespace: "default",
+				Labels: map[string]string{
+					"cain.weisshorn.cyd/enabled": "true",
 				},
+				Annotations: map[string]string{
+					"cain.weisshorn.cyd/ca-volume-name":     "my-new-ca-volume-name",
+					"cain.weisshorn.cyd/secret-volume-name": "my-new-secret-volume-name",
+				},
+				Name:      "test",
+				Namespace: "default",
 				Spec: corev1.PodSpec{
 					Containers: []corev1.Container{
 						{
@@ -656,32 +602,26 @@ func TestCAInjectionMutator_Mutate(t *testing.T) {
 					Volumes: []corev1.Volume{
 						{
 							Name: "my-new-secret-volume-name",
-							VolumeSource: corev1.VolumeSource{
-								Projected: &corev1.ProjectedVolumeSource{
-									Sources: []corev1.VolumeProjection{
-										{
-											Secret: &corev1.SecretProjection{
-												LocalObjectReference: corev1.LocalObjectReference{
-													Name: "ca-pki-certs-test",
-												},
-												Items: []corev1.KeyToPath{
-													{
-														Key:  "tls.crt",
-														Path: "injected_ca-0.crt",
-													},
+							Projected: &corev1.ProjectedVolumeSource{
+								Sources: []corev1.VolumeProjection{
+									{
+										Secret: &corev1.SecretProjection{
+											Name: "ca-pki-certs-test",
+											Items: []corev1.KeyToPath{
+												{
+													Key:  "tls.crt",
+													Path: "injected_ca-0.crt",
 												},
 											},
 										},
 									},
-									DefaultMode: &mode,
 								},
+								DefaultMode: &mode,
 							},
 						},
 						{
-							Name: "my-new-ca-volume-name",
-							VolumeSource: corev1.VolumeSource{
-								EmptyDir: &corev1.EmptyDirVolumeSource{},
-							},
+							Name:     "my-new-ca-volume-name",
+							EmptyDir: &corev1.EmptyDirVolumeSource{},
 						},
 					},
 				},
@@ -691,20 +631,18 @@ func TestCAInjectionMutator_Mutate(t *testing.T) {
 		{
 			"Basic JVM Pod with cert secret and custom truststore password",
 			&corev1.Pod{
-				ObjectMeta: metav1.ObjectMeta{
-					Labels: map[string]string{
-						"cain.weisshorn.cyd/enabled": "true",
-					},
-					Annotations: map[string]string{
-						"cain.weisshorn.cyd/jvm": "true",
-						// Optional parameter to overwrite the default ${podName}.${namespace}.weisshorn.cyd.ch
-						"cain.weisshorn.cyd/jvm-common-name":     "a.b.example.com",
-						"cain.weisshorn.cyd/truststore-password": "custom-pw",
-					},
-					Namespace: "default",
-					OwnerReferences: []metav1.OwnerReference{
-						ownerRef,
-					},
+				Labels: map[string]string{
+					"cain.weisshorn.cyd/enabled": "true",
+				},
+				Annotations: map[string]string{
+					"cain.weisshorn.cyd/jvm": "true",
+					// Optional parameter to overwrite the default ${podName}.${namespace}.weisshorn.cyd.ch
+					"cain.weisshorn.cyd/jvm-common-name":     "a.b.example.com",
+					"cain.weisshorn.cyd/truststore-password": "custom-pw",
+				},
+				Namespace: "default",
+				OwnerReferences: []metav1.OwnerReference{
+					ownerRef,
 				},
 				Spec: corev1.PodSpec{
 					Containers: []corev1.Container{
@@ -716,19 +654,17 @@ func TestCAInjectionMutator_Mutate(t *testing.T) {
 				},
 			},
 			&corev1.Pod{
-				ObjectMeta: metav1.ObjectMeta{
-					Namespace: "default",
-					Labels: map[string]string{
-						"cain.weisshorn.cyd/enabled": "true",
-					},
-					Annotations: map[string]string{
-						"cain.weisshorn.cyd/jvm":                 "true",
-						"cain.weisshorn.cyd/jvm-common-name":     "a.b.example.com",
-						"cain.weisshorn.cyd/truststore-password": "custom-pw",
-					},
-					OwnerReferences: []metav1.OwnerReference{
-						ownerRef,
-					},
+				Namespace: "default",
+				Labels: map[string]string{
+					"cain.weisshorn.cyd/enabled": "true",
+				},
+				Annotations: map[string]string{
+					"cain.weisshorn.cyd/jvm":                 "true",
+					"cain.weisshorn.cyd/jvm-common-name":     "a.b.example.com",
+					"cain.weisshorn.cyd/truststore-password": "custom-pw",
+				},
+				OwnerReferences: []metav1.OwnerReference{
+					ownerRef,
 				},
 				Spec: corev1.PodSpec{
 					InitContainers: []corev1.Container{
@@ -781,46 +717,38 @@ func TestCAInjectionMutator_Mutate(t *testing.T) {
 					Volumes: []corev1.Volume{
 						{
 							Name: "ca",
-							VolumeSource: corev1.VolumeSource{
-								Projected: &corev1.ProjectedVolumeSource{
-									Sources: []corev1.VolumeProjection{
-										{
-											Secret: &corev1.SecretProjection{
-												LocalObjectReference: corev1.LocalObjectReference{
-													Name: "ca-pki-certs-test-dep",
-												},
-												Items: []corev1.KeyToPath{
-													{
-														Key:  "tls.crt",
-														Path: "injected_ca-0.crt",
-													},
+							Projected: &corev1.ProjectedVolumeSource{
+								Sources: []corev1.VolumeProjection{
+									{
+										Secret: &corev1.SecretProjection{
+											Name: "ca-pki-certs-test-dep",
+											Items: []corev1.KeyToPath{
+												{
+													Key:  "tls.crt",
+													Path: "injected_ca-0.crt",
 												},
 											},
 										},
 									},
-									DefaultMode: &mode,
 								},
+								DefaultMode: &mode,
 							},
 						},
 						{
-							Name: "ca-certs",
-							VolumeSource: corev1.VolumeSource{
-								EmptyDir: &corev1.EmptyDirVolumeSource{},
-							},
+							Name:     "ca-certs",
+							EmptyDir: &corev1.EmptyDirVolumeSource{},
 						},
 						{
 							Name: "cain-truststore",
-							VolumeSource: corev1.VolumeSource{
-								Secret: &corev1.SecretVolumeSource{ //nolint:gosec // G101, these aren't secrets
-									SecretName: "test-dep-truststore-cert",
-									Items: []corev1.KeyToPath{
-										{
-											Key:  "truststore.jks",
-											Path: "truststore.jks",
-										},
+							Secret: &corev1.SecretVolumeSource{ //nolint:gosec // G101, these aren't secrets
+								SecretName: "test-dep-truststore-cert",
+								Items: []corev1.KeyToPath{
+									{
+										Key:  "truststore.jks",
+										Path: "truststore.jks",
 									},
-									DefaultMode: &mode,
 								},
+								DefaultMode: &mode,
 							},
 						},
 					},
@@ -831,10 +759,8 @@ func TestCAInjectionMutator_Mutate(t *testing.T) {
 	}
 
 	k8sClient := testclient.NewClientset(&appsv1.Deployment{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "test-dep",
-			Namespace: "default",
-		},
+		Name:      "test-dep",
+		Namespace: "default",
 	})
 
 	extractor := metadata.NewExtractor("weisshorn.cyd", "weisshorn.ch", "changeit")
